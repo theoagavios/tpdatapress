@@ -1,0 +1,20 @@
+name: CI - Build de l'API DataPress
+
+# Le workflow se lance à chaque 'push' sur la branche principale
+on: [push]
+
+jobs:
+  build:
+    # Utilise un environnement Linux standard
+    runs-on: ubuntu-latest
+    steps:
+      # Étape 1 : Récupérer le code du dépôt 
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Étape 2 : Construction de l'image de l'API 
+      - name: Build the Docker image (API)
+        # On utilise le Dockerfile de l'API qui est dans app/api/
+        run: docker build ./app/api -t datapress-api:${{ github.sha }}
+        
+      # Note : Si cette étape réussit, le code est valide. Si elle échoue, le workflow s'arrête.

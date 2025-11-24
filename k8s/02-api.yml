@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-deployment
+  namespace: datapress-recette
+spec:
+  replicas: 2  # Consigne : Au moins 2 répliques pour la haute disponibilité
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: datapress-api:1.0  # Nom de ton image (on va la construire après)
+          imagePullPolicy: Never # Important pour le test local : utilise l'image de ton ordi
+          ports:
+            - containerPort: 5000
+          
+          # Consigne : Utilisation des ConfigMaps et Secrets
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secret
+
+          # Consigne : Probes (Surveillance)
+          # K8s vérifie si l'app est "vivante" (liveness) et "prête" (readiness)
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+
+          # Consigne : Ressources (Limites mémoire/CPU)
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "250m"
+
+---
+# Consigne : Service ClusterIP (Interne uniquement)
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-service
+  namespace: datapress-recette
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+  ports:
+    - protocol: TCP
+      port: 80        # Port interne du cluster
+      targetPort: 5000 # Port réel du conteneur

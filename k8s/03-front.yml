@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: front-deployment
+  namespace: datapress-recette
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: front
+  template:
+    metadata:
+      labels:
+        app: front
+    spec:
+      containers:
+        - name: front
+          image: datapress-front:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+
+---
+# Consigne : Service NodePort (Accessible depuis ton navigateur)
+apiVersion: v1
+kind: Service
+metadata:
+  name: front-service
+  namespace: datapress-recette
+spec:
+  type: NodePort      # Permet l'accès externe
+  selector:
+    app: front
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30080 # On fixe un port pour faciliter ton test (http://localhost:30080)

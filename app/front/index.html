@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>DataPress POC</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; }
+        .box { border: 1px solid #ddd; padding: 20px; margin-top: 20px; border-radius: 8px; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+    <h1>DataPress – POC</h1>
+    <h3>Version : v1.0 POC</h3>
+
+    <div class="box">
+        <p>État de la connexion API : <span id="api-status">Test en cours...</span></p>
+        <p id="api-data"></p>
+    </div>
+
+    <script>
+        // Ce script va essayer de contacter l'API sur localhost:5000
+        // Note : En environnement réel, on configurerait cette URL dynamiquement.
+        const apiUrl = 'http://localhost:5000'; 
+
+        fetch(apiUrl + '/')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('api-status').innerText = "Connecté !";
+                document.getElementById('api-status').className = "success";
+                document.getElementById('api-data').innerText = "Message reçu : " + data.message;
+            })
+            .catch(error => {
+                document.getElementById('api-status').innerText = "Erreur de connexion (L'API est-elle lancée ?)";
+                document.getElementById('api-status').className = "error";
+                console.error('Erreur:', error);
+            });
+    </script>
+
+</body>
+</html>

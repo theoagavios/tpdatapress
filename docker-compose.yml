@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  # Le service API
+  api:
+    build: ./app/api       # Où se trouve le Dockerfile de l'API ?
+    ports:
+      - "5000:5000"        # Port Ordi : Port Conteneur
+    networks:
+      - datapress-net      # On le met dans le réseau privé
+
+  # Le service Front
+  front:
+    build: ./app/front     # Où se trouve le Dockerfile du Front ?
+    ports:
+      - "8080:80"          # On accédera au site via localhost:8080
+    networks:
+      - datapress-net      # On le met dans le même réseau que l'API
+
+# Création d'un réseau dédié pour qu'ils puissent communiquer [cite: 38]
+networks:
+  datapress-net:
+    driver: bridge

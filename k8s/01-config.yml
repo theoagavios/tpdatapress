@@ -1,0 +1,21 @@
+# Configuration non sensible
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: datapress-recette
+data:
+  ENV_NAME: "Recette-Kubernetes"
+  API_WELCOME_MESSAGE: "Bienvenue sur DataPress (Cluster K8s)"
+
+---
+# Configuration sensible (encodée par K8s)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secret
+  namespace: datapress-recette
+type: Opaque
+stringData:
+  # Dans la vraie vie, on ne met pas ça en clair ici, mais pour le POC c'est OK
+  DB_PASSWORD: "superSecretPassword123!"
